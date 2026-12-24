@@ -1,0 +1,4 @@
+gradle
+plugins {
+  id 'com.android.applicaion' version '8.5.0' apply false
+}
