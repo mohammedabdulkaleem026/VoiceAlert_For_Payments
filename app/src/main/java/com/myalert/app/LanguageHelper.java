@@ -1,4 +1,4 @@
-  package com.myalert.app;
+package com.myalert.app;
 import java.util.Locale;
 public class LanguageHelper {
   public static final String[] CODES = {"en", "hi", "te", "ta", "mr", "kn", "bn", "gu"};
