@@ -1,0 +1,78 @@
+package com.myalert.app;
+
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.Spinner;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
+
+public class SettingsActivity extends AppCompatActivity {
+
+    private SharedPreferences prefs;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_settings);
+
+        prefs = getSharedPreferences(PaymentListenerService.PREFS_NAME, MODE_PRIVATE);
+
+        Button btnBack = findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(v -> finish());
+
+        Spinner spinner = findViewById(R.id.spinnerLanguage);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_dropdown_item, LanguageHelper.NAMES);
+        spinner.setAdapter(adapter);
+
+        String savedLang = prefs.getString("lang", "hi");
+        for (int i = 0; i < LanguageHelper.CODES.length; i++) {
+            if (LanguageHelper.CODES[i].equals(savedLang)) {
+                spinner.setSelection(i);
+                break;
+            }
+        }
+
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                prefs.edit().putString("lang", LanguageHelper.CODES[position]).apply();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        bindAppSwitch(R.id.swPhonePe, "PhonePe");
+        bindAppSwitch(R.id.swGPay, "Google Pay");
+        bindAppSwitch(R.id.swPaytm, "Paytm");
+        bindAppSwitch(R.id.swBhim, "BHIM");
+        bindAppSwitch(R.id.swNavi, "Navi");
+
+        Button btnClear = findViewById(R.id.btnClearHistory);
+        btnClear.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Clear History?")
+                .setMessage("All saved payment records will be deleted.")
+                .setPositiveButton("Clear", (d, w) -> {
+                    new DatabaseHelper(this).clearAll();
+                    Toast.makeText(this, "History cleared!", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Cancel", null)
+                .show());
+    }
+
+    private void bindAppSwitch(int viewId, String appName) {
+        SwitchCompat sw = findViewById(viewId);
+        String key = "app_" + appName;
+        sw.setChecked(prefs.getBoolean(key, true));
+        sw.setOnCheckedChangeListener((btn, isChecked) ->
+                prefs.edit().putBoolean(key, isChecked).apply());
+    }
+}
