@@ -1,4 +1,3 @@
-java
   package com.myalert.app;
 import java.util.Locale;
 public class LanguageHelper {
