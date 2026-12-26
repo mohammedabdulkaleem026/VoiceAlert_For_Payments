@@ -1,4 +1,4 @@
-  package com.myalert.app;
+package com.myalert.app;
 
 import android.content.ContentValues;
 import android.content.Context;
