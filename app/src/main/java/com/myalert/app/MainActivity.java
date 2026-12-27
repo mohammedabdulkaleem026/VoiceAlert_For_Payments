@@ -352,6 +352,8 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     private void refreshDashboard() {
         setSwitchProgrammatically(prefs.getBoolean("enabled", false));
         updateStatusText();
+        String dbg = prefs.getString("last_debug", "No notification seen yet");
+        tvStatus.setText(tvStatus.getText() + "\nLast: " + dbg);
         renderPaymentList(homeListContainer, db.getRecentPayments(10), "No payments received yet.");
         refreshHistoryTab();
     }
