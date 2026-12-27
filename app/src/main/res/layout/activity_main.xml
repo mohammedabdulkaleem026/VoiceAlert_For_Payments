@@ -322,7 +322,7 @@
     <!-- Fixed 3-Tab Bottom Navigation Bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="62dp"
+        android:layout_height="68dp"
         android:background="#FFFFFF"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -335,20 +335,28 @@
             android:gravity="center"
             android:orientation="vertical">
 
+            <ImageView
+                android:id="@+id/tabHomeIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_nav_home"
+                app:tint="#1A237E" />
+
             <TextView
                 android:id="@+id/tabHomeText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:text="Home"
                 android:textColor="#1A237E"
-                android:textSize="14sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <View
                 android:id="@+id/tabHomeIndicator"
                 android:layout_width="28dp"
                 android:layout_height="3dp"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:background="#1A237E" />
         </LinearLayout>
 
@@ -360,20 +368,28 @@
             android:gravity="center"
             android:orientation="vertical">
 
+            <ImageView
+                android:id="@+id/tabHistoryIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_clock"
+                app:tint="#757575" />
+
             <TextView
                 android:id="@+id/tabHistoryText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:text="History"
                 android:textColor="#757575"
-                android:textSize="14sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <View
                 android:id="@+id/tabHistoryIndicator"
                 android:layout_width="28dp"
                 android:layout_height="3dp"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:background="#FFFFFF" />
         </LinearLayout>
 
@@ -385,18 +401,26 @@
             android:gravity="center"
             android:orientation="vertical">
 
+            <ImageView
+                android:id="@+id/tabSettingsIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_nav_settings"
+                app:tint="#757575" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:text="Settings"
                 android:textColor="#757575"
-                android:textSize="14sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <View
                 android:layout_width="28dp"
                 android:layout_height="3dp"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:background="#FFFFFF" />
         </LinearLayout>
     </LinearLayout>
