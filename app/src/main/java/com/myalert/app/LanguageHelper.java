@@ -20,7 +20,7 @@ public class LanguageHelper {
   }
   public static String formatAmount(double amount) {
     if (amount == (long) amount) {
-      return String.valueOf((Long) amount);
+      return String.valueOf((long) amount);
     }
     return String.format(Locale.US, "%.2f", amount);
   }
