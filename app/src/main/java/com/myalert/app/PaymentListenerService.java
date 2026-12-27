@@ -47,7 +47,8 @@ public class PaymentListenerService extends NotificationListenerService implemen
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("VoiceAlert Active")
                 .setContentText("Listening for incoming UPI payments")
-                .setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
+                .setSmallIcon(R.drawable.ic_notif_voice)
+                .setColor(0xFF1A237E)
                 .setOngoing(true)
                 .build();
 
