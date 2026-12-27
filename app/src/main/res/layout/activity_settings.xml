@@ -146,49 +146,6 @@
                 android:text="Clear Payment History"
                 android:textColor="#FFFFFF" />
 
-            <!-- Rewarded Ad Support Card -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Support App (Rewarded Ad)"
-                        android:textColor="#1C1B1F"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvRewardStatus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginBottom="10dp"
-                        android:text="Watch a short ad to support us"
-                        android:textColor="#666666"
-                        android:textSize="13sp" />
-
-                    <Button
-                        android:id="@+id/btnWatchAd"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:backgroundTint="#2E7D32"
-                        android:text="Watch Ad (Get Reward)"
-                        android:textColor="#FFFFFF" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
             <!-- Privacy Policy Button -->
             <Button
                 android:id="@+id/btnPrivacyPolicy"
