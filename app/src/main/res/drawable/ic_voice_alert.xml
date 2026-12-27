@@ -5,34 +5,81 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Deep Indigo Background -->
+    <!-- Dark Navy Squircle Background -->
     <path
-        android:fillColor="#1A237E"
+        android:fillColor="#0D1B2A"
         android:pathData="M24,0 L84,0 Q108,0 108,24 L108,84 Q108,108 84,108 L24,108 Q0,108 0,84 L0,24 Q0,0 24,0 Z" />
 
-    <!-- White Speaker Body -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M26,44 L38,44 L54,30 L54,78 L38,64 L26,64 Q22,64 22,60 L22,48 Q22,44 26,44 Z" />
-
-    <!-- Inner Sound Wave -->
+    <!-- Outer Mint Soundwave Arcs -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M64,41 Q73,54 64,67"
-        android:strokeColor="#FFFFFF"
+        android:pathData="M24,25 A38,38 0 0,0 24,71"
+        android:strokeAlpha="0.55"
+        android:strokeColor="#00E676"
         android:strokeLineCap="round"
-        android:strokeWidth="6" />
-
-    <!-- Outer Sound Wave -->
+        android:strokeWidth="2.5" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M75,31 Q90,54 75,77"
+        android:pathData="M84,25 A38,38 0 0,1 84,71"
+        android:strokeAlpha="0.55"
+        android:strokeColor="#00E676"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+
+    <!-- Bright Mint Middle Arcs -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31,26 A32,32 0 0,0 31,70"
+        android:strokeColor="#00E676"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M77,26 A32,32 0 0,1 77,70"
+        android:strokeColor="#00E676"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+
+    <!-- Crisp White Inner Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M32,63 A26,26 0 1,1 76,63"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="6" />
+        android:strokeWidth="3" />
 
-    <!-- Green Payment Alert Dot -->
+    <!-- Bold White Rupee Symbol -->
     <path
-        android:fillColor="#4CAF50"
-        android:pathData="M82,18 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+        android:fillColor="#00000000"
+        android:pathData="M43,32 L65,32 M43,41 L65,41 M49,32 C59,32 59,49 48,49 L44,49 L59,64"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.2" />
+
+    <!-- Equalizer Bars -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M36,83 L36,87 M72,83 L72,87"
+        android:strokeColor="#00E676"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M42,80 L42,90 M66,80 L66,90"
+        android:strokeColor="#69F0AE"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M48,78 L48,92 M60,78 L60,92"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,75 L54,95"
+        android:strokeColor="#00E676"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.4" />
 </vector>
