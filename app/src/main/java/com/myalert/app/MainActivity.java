@@ -23,10 +23,20 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+
+import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.rewarded.RewardedAd;
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -35,10 +45,17 @@ import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity implements TextToSpeech.OnInitListener {
 
+    // Google Official Test Rewarded Ad Unit ID (replace with your real ID before Play Store release)
+    private static final String REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917";
+
     private DatabaseHelper db;
     private SharedPreferences prefs;
     private TextToSpeech tts;
     private boolean ttsReady = false;
+
+    private RewardedAd rewardedAd;
+    private boolean isUpdatingSwitch = false;
+    private boolean rewardEarnedThisAd = false;
 
     private TextView tvStatus, tvTodayTotal, tvWeekTotal, tvMonthTotal;
     private SwitchCompat switchEnabled;
@@ -60,6 +77,8 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         prefs = getSharedPreferences(PaymentListenerService.PREFS_NAME, MODE_PRIVATE);
         tts = new TextToSpeech(this, this);
 
+        MobileAds.initialize(this, status -> loadRewardedAd());
+
         tvStatus = findViewById(R.id.tvStatus);
         tvTodayTotal = findViewById(R.id.tvTodayTotal);
         tvWeekTotal = findViewById(R.id.tvWeekTotal);
@@ -80,10 +99,19 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             }
         }
 
-        switchEnabled.setChecked(prefs.getBoolean("enabled", true));
+        setSwitchProgrammatically(prefs.getBoolean("enabled", false));
+
         switchEnabled.setOnCheckedChangeListener((btn, isChecked) -> {
-            prefs.edit().putBoolean("enabled", isChecked).apply();
-            updateStatusText();
+            if (isUpdatingSwitch) return;
+
+            if (isChecked) {
+                // Keep OFF until rewarded ad is completed
+                setSwitchProgrammatically(false);
+                showWatchAdPopup();
+            } else {
+                prefs.edit().putBoolean("enabled", false).apply();
+                updateStatusText();
+            }
         });
 
         btnSettings.setOnClickListener(v ->
@@ -107,6 +135,79 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             tts.setSpeechRate(0.95f);
             tts.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "test_voice");
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void setSwitchProgrammatically(boolean checked) {
+        isUpdatingSwitch = true;
+        switchEnabled.setChecked(checked);
+        isUpdatingSwitch = false;
+    }
+
+    private void showWatchAdPopup() {
+        new AlertDialog.Builder(this)
+                .setTitle("Enable Voice Alert")
+                .setMessage("Watch a short ad to turn ON Voice Alert service.")
+                .setCancelable(false)
+                .setPositiveButton("Watch Ad", (dialog, which) -> showRewardedAdToEnable())
+                .setNegativeButton("Cancel", (dialog, which) -> {
+                    setSwitchProgrammatically(false);
+                    updateStatusText();
+                })
+                .show();
+    }
+
+    private void loadRewardedAd() {
+        AdRequest adRequest = new AdRequest.Builder().build();
+        RewardedAd.load(this, REWARDED_AD_UNIT_ID, adRequest, new RewardedAdLoadCallback() {
+            @Override
+            public void onAdLoaded(@NonNull RewardedAd ad) {
+                rewardedAd = ad;
+            }
+
+            @Override
+            public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
+                rewardedAd = null;
+            }
+        });
+    }
+
+    private void showRewardedAdToEnable() {
+        if (rewardedAd == null) {
+            Toast.makeText(this, "Ad is loading, please try again in a few seconds.", Toast.LENGTH_SHORT).show();
+            loadRewardedAd();
+            return;
+        }
+
+        rewardEarnedThisAd = false;
+        rewardedAd.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override
+            public void onAdDismissedFullScreenContent() {
+                rewardedAd = null;
+                loadRewardedAd();
+                if (!rewardEarnedThisAd) {
+                    setSwitchProgrammatically(false);
+                    Toast.makeText(MainActivity.this, "Complete the ad to turn ON Voice Alert.", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
+                rewardedAd = null;
+                loadRewardedAd();
+                setSwitchProgrammatically(false);
+                Toast.makeText(MainActivity.this, "Ad failed to show. Please try again.", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        rewardedAd.show(this, rewardItem -> {
+            rewardEarnedThisAd = true;
+            prefs.edit().putBoolean("enabled", true).apply();
+            int count = prefs.getInt("rewards_earned", 0) + 1;
+            prefs.edit().putInt("rewards_earned", count).apply();
+            setSwitchProgrammatically(true);
+            updateStatusText();
+            Toast.makeText(this, "Reward granted! Voice Alert is now ON.", Toast.LENGTH_LONG).show();
         });
     }
 
@@ -161,7 +262,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     }
 
     private void updateStatusText() {
-        boolean enabled = prefs.getBoolean("enabled", true);
+        boolean enabled = prefs.getBoolean("enabled", false);
         if (!isNotificationAccessGranted()) {
             tvStatus.setText("Access Required - Tap Allow Access");
             tvStatus.setTextColor(Color.parseColor("#C62828"));
@@ -169,12 +270,13 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             tvStatus.setText("Active - Listening");
             tvStatus.setTextColor(Color.parseColor("#2E7D32"));
         } else {
-            tvStatus.setText("Paused");
+            tvStatus.setText("Paused - Watch ad to turn ON");
             tvStatus.setTextColor(Color.parseColor("#EF6C00"));
         }
     }
 
     private void refreshDashboard() {
+        setSwitchProgrammatically(prefs.getBoolean("enabled", false));
         updateStatusText();
         tvTodayTotal.setText("₹" + LanguageHelper.formatAmount(db.getTodayTotal()));
         tvWeekTotal.setText("₹" + LanguageHelper.formatAmount(db.getWeekTotal()));
@@ -248,7 +350,3 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         super.onDestroy();
     }
 }
-
-
-
-
