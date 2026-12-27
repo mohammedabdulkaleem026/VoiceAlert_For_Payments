@@ -37,26 +37,28 @@ public class PaymentListenerService extends NotificationListenerService implemen
     }
 
     private void startForegroundNotification() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(
-                    CHANNEL_ID, "VoiceAlert Listener", NotificationManager.IMPORTANCE_LOW);
-            NotificationManager nm = getSystemService(NotificationManager.class);
-            if (nm != null) nm.createNotificationChannel(ch);
-        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel ch = new NotificationChannel(
+                        CHANNEL_ID, "VoiceAlert Listener", NotificationManager.IMPORTANCE_LOW);
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                if (nm != null) nm.createNotificationChannel(ch);
+            }
 
-        Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("VoiceAlert Active")
-                .setContentText("Listening for incoming UPI payments")
-                .setSmallIcon(R.drawable.ic_notif_voice)
-                .setColor(0xFF1A237E)
-                .setOngoing(true)
-                .build();
+            Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
+                    .setContentTitle("VoiceAlert Active")
+                    .setContentText("Listening for incoming UPI payments")
+                    .setSmallIcon(R.drawable.ic_notif_voice)
+                    .setColor(0xFF0D1B2A)
+                    .setOngoing(true)
+                    .build();
 
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(101, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-        } else {
-            startForeground(101, notification);
-        }
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(101, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            } else {
+                startForeground(101, notification);
+            }
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -76,31 +78,40 @@ public class PaymentListenerService extends NotificationListenerService implemen
         if (sbn == null || sbn.getNotification() == null) return;
 
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        if (!prefs.getBoolean("enabled", true)) return;
+        if (!prefs.getBoolean("enabled", false)) return;
 
         String pkg = sbn.getPackageName();
         Bundle extras = sbn.getNotification().extras;
         if (extras == null) return;
 
-        CharSequence titleCs = extras.getCharSequence(Notification.EXTRA_TITLE);
-        CharSequence textCs = extras.getCharSequence(Notification.EXTRA_TEXT);
-        CharSequence bigTextCs = extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
+        StringBuilder fullText = new StringBuilder();
+        appendExtra(fullText, extras.getCharSequence(Notification.EXTRA_TITLE));
+        appendExtra(fullText, extras.getCharSequence(Notification.EXTRA_TITLE_BIG));
+        appendExtra(fullText, extras.getCharSequence(Notification.EXTRA_TEXT));
+        appendExtra(fullText, extras.getCharSequence(Notification.EXTRA_BIG_TEXT));
+        appendExtra(fullText, extras.getCharSequence(Notification.EXTRA_SUB_TEXT));
+        CharSequence[] lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
+        if (lines != null) {
+            for (CharSequence line : lines) {
+                appendExtra(fullText, line);
+            }
+        }
 
-        String title = titleCs != null ? titleCs.toString() : "";
-        String text = bigTextCs != null ? bigTextCs.toString() : (textCs != null ? textCs.toString() : "");
+        String title = extras.getCharSequence(Notification.EXTRA_TITLE) != null
+                ? extras.getCharSequence(Notification.EXTRA_TITLE).toString() : "";
 
-        PaymentParser.ParsedPayment payment = PaymentParser.parse(pkg, title, text);
+        PaymentParser.ParsedPayment payment = PaymentParser.parse(pkg, title, fullText.toString());
         if (payment == null) return;
 
         if (!prefs.getBoolean("app_" + payment.appName, true)) return;
 
         long now = System.currentTimeMillis();
-        String key = pkg + "|" + payment.amount + "|" + text;
+        String key = pkg + "|" + payment.amount + "|" + fullText;
         if (key.equals(lastKey) && (now - lastTime) < 10000) return;
         lastKey = key;
         lastTime = now;
 
-        db.insertPayment(payment.appName, payment.amount, title + " " + text, now);
+        db.insertPayment(payment.appName, payment.amount, fullText.toString(), now);
 
         String lang = prefs.getString("lang", "hi");
         String msg = LanguageHelper.buildMessage(lang, payment.appName, payment.amount);
@@ -111,20 +122,24 @@ public class PaymentListenerService extends NotificationListenerService implemen
         sendBroadcast(refresh);
     }
 
+    private void appendExtra(StringBuilder sb, CharSequence cs) {
+        if (cs != null && cs.length() > 0) {
+            sb.append(cs).append(" ");
+        }
+    }
+
     private void speak(String langCode, String message) {
         if (!ttsReady || tts == null) return;
-        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-        PowerManager.WakeLock wl = null;
-        if (pm != null) {
-            wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "voicealert:speak");
-            wl.acquire(5000);
-        }
-        tts.setLanguage(LanguageHelper.getLocale(langCode));
-        tts.setSpeechRate(0.95f);
-        tts.speak(message, TextToSpeech.QUEUE_ADD, null, "payment_" + System.currentTimeMillis());
-        if (wl != null && wl.isHeld()) {
-            wl.release();
-        }
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null) {
+                PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "voicealert:speak");
+                wl.acquire(5000);
+            }
+            tts.setLanguage(LanguageHelper.getLocale(langCode));
+            tts.setSpeechRate(0.95f);
+            tts.speak(message, TextToSpeech.QUEUE_ADD, null, "payment_" + System.currentTimeMillis());
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -136,5 +151,3 @@ public class PaymentListenerService extends NotificationListenerService implemen
         super.onDestroy();
     }
 }
-
-
