@@ -83,7 +83,9 @@ public class PaymentListenerService extends NotificationListenerService implemen
         String pkg = sbn.getPackageName();
         Bundle extras = sbn.getNotification().extras;
         if (extras == null) return;
-
+         prefs.edit().putString("last_debug",
+                pkg + " | " + (extras.getCharSequence(Notification.EXTRA_TITLE)) + " | " + (extras.getCharSequence(Notification.EXTRA_TEXT))).apply();
+        
         StringBuilder fullText = new StringBuilder();
         appendExtra(fullText, extras.getCharSequence(Notification.EXTRA_TITLE));
         appendExtra(fullText, extras.getCharSequence(Notification.EXTRA_TITLE_BIG));
