@@ -18,7 +18,9 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -37,6 +39,7 @@ import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.material.card.MaterialCardView;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -48,6 +51,10 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     // Google Official Test Rewarded Ad Unit ID (replace with your real ID before Play Store release)
     private static final String REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917";
 
+    private static final int FILTER_TODAY = 0;
+    private static final int FILTER_WEEK = 1;
+    private static final int FILTER_MONTH = 2;
+
     private DatabaseHelper db;
     private SharedPreferences prefs;
     private TextToSpeech tts;
@@ -56,10 +63,14 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     private RewardedAd rewardedAd;
     private boolean isUpdatingSwitch = false;
     private boolean rewardEarnedThisAd = false;
+    private int currentFilter = FILTER_TODAY;
 
-    private TextView tvStatus, tvTodayTotal, tvWeekTotal, tvMonthTotal;
+    private TextView tvHeaderSubtitle, tvStatus, tvTodayTotal, tvWeekTotal, tvMonthTotal, tvHistoryTitle;
+    private TextView tabHomeText, tabHistoryText;
+    private View tabHomeIndicator, tabHistoryIndicator;
     private SwitchCompat switchEnabled;
-    private LinearLayout listContainer;
+    private LinearLayout homeContainer, historyContainer, homeListContainer, historyListContainer;
+    private MaterialCardView cardToday, cardWeek, cardMonth;
 
     private final BroadcastReceiver refreshReceiver = new BroadcastReceiver() {
         @Override
@@ -79,14 +90,32 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
 
         MobileAds.initialize(this, status -> loadRewardedAd());
 
+        tvHeaderSubtitle = findViewById(R.id.tvHeaderSubtitle);
         tvStatus = findViewById(R.id.tvStatus);
         tvTodayTotal = findViewById(R.id.tvTodayTotal);
         tvWeekTotal = findViewById(R.id.tvWeekTotal);
         tvMonthTotal = findViewById(R.id.tvMonthTotal);
+        tvHistoryTitle = findViewById(R.id.tvHistoryTitle);
         switchEnabled = findViewById(R.id.switchEnabled);
-        listContainer = findViewById(R.id.listContainer);
 
-        Button btnSettings = findViewById(R.id.btnSettings);
+        homeContainer = findViewById(R.id.homeContainer);
+        historyContainer = findViewById(R.id.historyContainer);
+        homeListContainer = findViewById(R.id.homeListContainer);
+        historyListContainer = findViewById(R.id.historyListContainer);
+
+        cardToday = findViewById(R.id.cardToday);
+        cardWeek = findViewById(R.id.cardWeek);
+        cardMonth = findViewById(R.id.cardMonth);
+
+        tabHomeText = findViewById(R.id.tabHomeText);
+        tabHistoryText = findViewById(R.id.tabHistoryText);
+        tabHomeIndicator = findViewById(R.id.tabHomeIndicator);
+        tabHistoryIndicator = findViewById(R.id.tabHistoryIndicator);
+
+        LinearLayout tabHome = findViewById(R.id.tabHome);
+        LinearLayout tabHistory = findViewById(R.id.tabHistory);
+        LinearLayout tabSettings = findViewById(R.id.tabSettings);
+
         Button btnNotifPermission = findViewById(R.id.btnNotifPermission);
         Button btnBattery = findViewById(R.id.btnBattery);
         Button btnTestVoice = findViewById(R.id.btnTestVoice);
@@ -99,13 +128,30 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             }
         }
 
+        // Bottom Navigation Tabs
+        tabHome.setOnClickListener(v -> showTab(false));
+        tabHistory.setOnClickListener(v -> showTab(true));
+        tabSettings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+
+        // Clickable History Filter Cards
+        cardToday.setOnClickListener(v -> {
+            currentFilter = FILTER_TODAY;
+            refreshHistoryTab();
+        });
+        cardWeek.setOnClickListener(v -> {
+            currentFilter = FILTER_WEEK;
+            refreshHistoryTab();
+        });
+        cardMonth.setOnClickListener(v -> {
+            currentFilter = FILTER_MONTH;
+            refreshHistoryTab();
+        });
+
         setSwitchProgrammatically(prefs.getBoolean("enabled", false));
 
         switchEnabled.setOnCheckedChangeListener((btn, isChecked) -> {
             if (isUpdatingSwitch) return;
-
             if (isChecked) {
-                // Keep OFF until rewarded ad is completed
                 setSwitchProgrammatically(false);
                 showWatchAdPopup();
             } else {
@@ -113,9 +159,6 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
                 updateStatusText();
             }
         });
-
-        btnSettings.setOnClickListener(v ->
-                startActivity(new Intent(this, SettingsActivity.class)));
 
         btnNotifPermission.setOnClickListener(v -> {
             startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
@@ -136,6 +179,30 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             tts.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "test_voice");
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
         });
+    }
+
+    private void showTab(boolean showHistory) {
+        if (showHistory) {
+            homeContainer.setVisibility(View.GONE);
+            historyContainer.setVisibility(View.VISIBLE);
+            tvHeaderSubtitle.setText("Payment History");
+
+            tabHomeText.setTextColor(Color.parseColor("#757575"));
+            tabHomeIndicator.setBackgroundColor(Color.WHITE);
+            tabHistoryText.setTextColor(Color.parseColor("#1A237E"));
+            tabHistoryIndicator.setBackgroundColor(Color.parseColor("#1A237E"));
+            refreshHistoryTab();
+        } else {
+            historyContainer.setVisibility(View.GONE);
+            homeContainer.setVisibility(View.VISIBLE);
+            tvHeaderSubtitle.setText("UPI Payment Soundbox");
+
+            tabHomeText.setTextColor(Color.parseColor("#1A237E"));
+            tabHomeIndicator.setBackgroundColor(Color.parseColor("#1A237E"));
+            tabHistoryText.setTextColor(Color.parseColor("#757575"));
+            tabHistoryIndicator.setBackgroundColor(Color.WHITE);
+            refreshDashboard();
+        }
     }
 
     private void setSwitchProgrammatically(boolean checked) {
@@ -278,19 +345,60 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     private void refreshDashboard() {
         setSwitchProgrammatically(prefs.getBoolean("enabled", false));
         updateStatusText();
+        renderPaymentList(homeListContainer, db.getRecentPayments(10), "No payments received yet.");
+        refreshHistoryTab();
+    }
+
+    private void refreshHistoryTab() {
         tvTodayTotal.setText("₹" + LanguageHelper.formatAmount(db.getTodayTotal()));
         tvWeekTotal.setText("₹" + LanguageHelper.formatAmount(db.getWeekTotal()));
         tvMonthTotal.setText("₹" + LanguageHelper.formatAmount(db.getMonthTotal()));
 
-        listContainer.removeAllViews();
-        List<DatabaseHelper.PaymentRecord> list = db.getRecentPayments(20);
+        cardToday.setStrokeWidth(currentFilter == FILTER_TODAY ? 5 : 0);
+        cardWeek.setStrokeWidth(currentFilter == FILTER_WEEK ? 5 : 0);
+        cardMonth.setStrokeWidth(currentFilter == FILTER_MONTH ? 5 : 0);
+
+        List<DatabaseHelper.PaymentRecord> filtered;
+        String emptyMsg;
+        if (currentFilter == FILTER_WEEK) {
+            tvHistoryTitle.setText("Last 7 Days Payments");
+            filtered = db.getPaymentsSince(db.getStartOfWeek());
+            emptyMsg = "No payments in the last 7 days.";
+        } else if (currentFilter == FILTER_MONTH) {
+            tvHistoryTitle.setText("This Month's Payments");
+            filtered = db.getPaymentsSince(db.getStartOfMonth());
+            emptyMsg = "No payments this month yet.";
+        } else {
+            tvHistoryTitle.setText("Today's Payments");
+            filtered = db.getPaymentsSince(db.getStartOfToday());
+            emptyMsg = "No payments received today.";
+        }
+        renderPaymentList(historyListContainer, filtered, emptyMsg);
+    }
+
+    private void renderPaymentList(LinearLayout container, List<DatabaseHelper.PaymentRecord> list, String emptyMsg) {
+        container.removeAllViews();
         if (list.isEmpty()) {
-            TextView empty = new TextView(this);
-            empty.setText("No payments received yet.");
-            empty.setTextColor(Color.parseColor("#666666"));
-            empty.setPadding(8, 24, 8, 24);
-            empty.setGravity(Gravity.CENTER);
-            listContainer.addView(empty);
+            LinearLayout emptyBox = new LinearLayout(this);
+            emptyBox.setOrientation(LinearLayout.VERTICAL);
+            emptyBox.setGravity(Gravity.CENTER);
+            emptyBox.setPadding(16, 48, 16, 48);
+
+            ImageView clockIcon = new ImageView(this);
+            clockIcon.setImageResource(R.drawable.ic_clock);
+            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(120, 120);
+            iconParams.setMargins(0, 0, 0, 20);
+            clockIcon.setLayoutParams(iconParams);
+
+            TextView emptyText = new TextView(this);
+            emptyText.setText(emptyMsg);
+            emptyText.setTextColor(Color.parseColor("#757575"));
+            emptyText.setTextSize(14f);
+            emptyText.setGravity(Gravity.CENTER);
+
+            emptyBox.addView(clockIcon);
+            emptyBox.addView(emptyText);
+            container.addView(emptyBox);
             return;
         }
 
@@ -337,7 +445,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
 
             card.addView(left);
             card.addView(amtTv);
-            listContainer.addView(card);
+            container.addView(card);
         }
     }
 
