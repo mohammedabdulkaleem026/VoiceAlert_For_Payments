@@ -56,7 +56,7 @@ public class PaymentParser {
         // Accept all real credit / received wordings
         boolean isReceived = lower.contains("received") || lower.contains("credited")
                 || lower.contains("credit") || lower.contains("paid you") || lower.contains("sent you")
-                || lower.contains("deposited") || lower.contains("money added")
+                || lower.contains("to you") || lower.contains("deposited") || lower.contains("money added")
                 || lower.contains("received from") || lower.contains("from ")
                 || lower.contains("praapt") || lower.contains("mila") || lower.contains("aaye");
         if (!isReceived) return null;
