@@ -5,21 +5,28 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M24,42 L38,42 L56,26 L56,82 L38,66 L24,66 Q18,66 18,60 L18,48 Q18,42 24,42 Z" />
-
+    <!-- Ring -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M66,40 Q76,54 66,68"
+        android:pathData="M30,68 A32,32 0 1,1 78,68"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="8" />
+        android:strokeWidth="7" />
 
+    <!-- Rupee Symbol -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M78,28 Q94,54 78,80"
+        android:pathData="M42,33 L66,33 M42,43 L66,43 M49,33 C60,33 60,52 48,52 L44,52 L60,69"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="8" />
+        android:strokeLineJoin="round"
+        android:strokeWidth="7" />
+
+    <!-- Equalizer Bars -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M40,84 L40,92 M54,80 L54,96 M68,84 L68,92"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="6" />
 </vector>
