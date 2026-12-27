@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Deep Indigo Background -->
+    <path
+        android:fillColor="#1A237E"
+        android:pathData="M24,0 L84,0 Q108,0 108,24 L108,84 Q108,108 84,108 L24,108 Q0,108 0,84 L0,24 Q0,0 24,0 Z" />
+
+    <!-- White Speaker Body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,44 L38,44 L54,30 L54,78 L38,64 L26,64 Q22,64 22,60 L22,48 Q22,44 26,44 Z" />
+
+    <!-- Inner Sound Wave -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M64,41 Q73,54 64,67"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="6" />
+
+    <!-- Outer Sound Wave -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M75,31 Q90,54 75,77"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="6" />
+
+    <!-- Green Payment Alert Dot -->
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M82,18 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+</vector>
