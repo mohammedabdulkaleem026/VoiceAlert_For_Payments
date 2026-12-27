@@ -67,6 +67,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
 
     private TextView tvHeaderSubtitle, tvStatus, tvTodayTotal, tvWeekTotal, tvMonthTotal, tvHistoryTitle;
     private TextView tabHomeText, tabHistoryText;
+    private ImageView tabHomeIcon, tabHistoryIcon;
     private View tabHomeIndicator, tabHistoryIndicator;
     private SwitchCompat switchEnabled;
     private LinearLayout homeContainer, historyContainer, homeListContainer, historyListContainer;
@@ -108,6 +109,8 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         cardMonth = findViewById(R.id.cardMonth);
 
         tabHomeText = findViewById(R.id.tabHomeText);
+        tabHomeIcon = findViewById(R.id.tabHomeIcon);
+        tabHistoryIcon = findViewById(R.id.tabHistoryIcon);
         tabHistoryText = findViewById(R.id.tabHistoryText);
         tabHomeIndicator = findViewById(R.id.tabHomeIndicator);
         tabHistoryIndicator = findViewById(R.id.tabHistoryIndicator);
@@ -187,6 +190,8 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             historyContainer.setVisibility(View.VISIBLE);
             tvHeaderSubtitle.setText("Payment History");
 
+            tabHomeIcon.setColorFilter(Color.parseColor("#757575"));
+            tabHistoryIcon.setColorFilter(Color.parseColor("#1A237E"));
             tabHomeText.setTextColor(Color.parseColor("#757575"));
             tabHomeIndicator.setBackgroundColor(Color.WHITE);
             tabHistoryText.setTextColor(Color.parseColor("#1A237E"));
@@ -197,6 +202,8 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             homeContainer.setVisibility(View.VISIBLE);
             tvHeaderSubtitle.setText("UPI Payment Soundbox");
 
+            tabHomeIcon.setColorFilter(Color.parseColor("#1A237E"));
+            tabHistoryIcon.setColorFilter(Color.parseColor("#757575"));
             tabHomeText.setTextColor(Color.parseColor("#1A237E"));
             tabHomeIndicator.setBackgroundColor(Color.parseColor("#1A237E"));
             tabHistoryText.setTextColor(Color.parseColor("#757575"));
