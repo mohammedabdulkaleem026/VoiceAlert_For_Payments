@@ -62,6 +62,35 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insert(TABLE, null, cv);
     }
 
+    public long getStartOfToday() {
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
+    }
+
+    public long getStartOfWeek() {
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.DAY_OF_YEAR, -6);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
+    }
+
+    public long getStartOfMonth() {
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
+    }
+
     public double getTotalSince(long sinceMillis) {
         SQLiteDatabase db = getReadableDatabase();
         Cursor c = db.rawQuery(
@@ -76,32 +105,35 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public double getTodayTotal() {
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        return getTotalSince(cal.getTimeInMillis());
+        return getTotalSince(getStartOfToday());
     }
 
     public double getWeekTotal() {
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.DAY_OF_YEAR, -6);
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        return getTotalSince(cal.getTimeInMillis());
+        return getTotalSince(getStartOfWeek());
     }
 
     public double getMonthTotal() {
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.DAY_OF_MONTH, 1);
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        return getTotalSince(cal.getTimeInMillis());
+        return getTotalSince(getStartOfMonth());
+    }
+
+    public List<PaymentRecord> getPaymentsSince(long sinceMillis) {
+        List<PaymentRecord> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT id, app_name, amount, raw_text, timestamp FROM " + TABLE +
+                        " WHERE timestamp >= ? ORDER BY timestamp DESC",
+                new String[]{String.valueOf(sinceMillis)});
+        while (c.moveToNext()) {
+            list.add(new PaymentRecord(
+                    c.getLong(0),
+                    c.getString(1),
+                    c.getDouble(2),
+                    c.getString(3),
+                    c.getLong(4)
+            ));
+        }
+        c.close();
+        return list;
     }
 
     public List<PaymentRecord> getRecentPayments(int limit) {
