@@ -65,7 +65,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     private boolean rewardEarnedThisAd = false;
     private int currentFilter = FILTER_TODAY;
 
-    private TextView tvHeaderSubtitle, tvStatus, tvTodayTotal, tvWeekTotal, tvMonthTotal, tvHistoryTitle;
+    private TextView tvHeaderSubtitle, tvStatus, tvRecentTitle, tvTodayTotal, tvWeekTotal, tvMonthTotal, tvHistoryTitle;
     private TextView tabHomeText, tabHistoryText;
     private ImageView tabHomeIcon, tabHistoryIcon;
     private View tabHomeIndicator, tabHistoryIndicator;
@@ -93,6 +93,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
 
         tvHeaderSubtitle = findViewById(R.id.tvHeaderSubtitle);
         tvStatus = findViewById(R.id.tvStatus);
+        tvRecentTitle = findViewById(R.id.tvRecentTitle);
         tvTodayTotal = findViewById(R.id.tvTodayTotal);
         tvWeekTotal = findViewById(R.id.tvWeekTotal);
         tvMonthTotal = findViewById(R.id.tvMonthTotal);
@@ -109,9 +110,9 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         cardMonth = findViewById(R.id.cardMonth);
 
         tabHomeText = findViewById(R.id.tabHomeText);
+        tabHistoryText = findViewById(R.id.tabHistoryText);
         tabHomeIcon = findViewById(R.id.tabHomeIcon);
         tabHistoryIcon = findViewById(R.id.tabHistoryIcon);
-        tabHistoryText = findViewById(R.id.tabHistoryText);
         tabHomeIndicator = findViewById(R.id.tabHomeIndicator);
         tabHistoryIndicator = findViewById(R.id.tabHistoryIndicator);
 
@@ -190,11 +191,11 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             historyContainer.setVisibility(View.VISIBLE);
             tvHeaderSubtitle.setText("Payment History");
 
-            tabHomeIcon.setColorFilter(Color.parseColor("#757575"));
-            tabHistoryIcon.setColorFilter(Color.parseColor("#1A237E"));
             tabHomeText.setTextColor(Color.parseColor("#757575"));
+            tabHomeIcon.setColorFilter(Color.parseColor("#757575"));
             tabHomeIndicator.setBackgroundColor(Color.WHITE);
             tabHistoryText.setTextColor(Color.parseColor("#1A237E"));
+            tabHistoryIcon.setColorFilter(Color.parseColor("#1A237E"));
             tabHistoryIndicator.setBackgroundColor(Color.parseColor("#1A237E"));
             refreshHistoryTab();
         } else {
@@ -202,11 +203,11 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             homeContainer.setVisibility(View.VISIBLE);
             tvHeaderSubtitle.setText("UPI Payment Soundbox");
 
-            tabHomeIcon.setColorFilter(Color.parseColor("#1A237E"));
-            tabHistoryIcon.setColorFilter(Color.parseColor("#757575"));
             tabHomeText.setTextColor(Color.parseColor("#1A237E"));
+            tabHomeIcon.setColorFilter(Color.parseColor("#1A237E"));
             tabHomeIndicator.setBackgroundColor(Color.parseColor("#1A237E"));
             tabHistoryText.setTextColor(Color.parseColor("#757575"));
+            tabHistoryIcon.setColorFilter(Color.parseColor("#757575"));
             tabHistoryIndicator.setBackgroundColor(Color.WHITE);
             refreshDashboard();
         }
@@ -352,6 +353,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     private void refreshDashboard() {
         setSwitchProgrammatically(prefs.getBoolean("enabled", false));
         updateStatusText();
+        tvRecentTitle.setText("Recent Payments (Total: ₹" + LanguageHelper.formatAmount(db.getAllTimeTotal()) + ")");
         renderPaymentList(homeListContainer, db.getRecentPayments(10), "No payments received yet.");
         refreshHistoryTab();
     }
@@ -368,15 +370,15 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         List<DatabaseHelper.PaymentRecord> filtered;
         String emptyMsg;
         if (currentFilter == FILTER_WEEK) {
-            tvHistoryTitle.setText("Last 7 Days Payments");
+            tvHistoryTitle.setText("Last 7 days collection: ₹" + LanguageHelper.formatAmount(db.getWeekTotal()));
             filtered = db.getPaymentsSince(db.getStartOfWeek());
             emptyMsg = "No payments in the last 7 days.";
         } else if (currentFilter == FILTER_MONTH) {
-            tvHistoryTitle.setText("This Month's Payments");
+            tvHistoryTitle.setText("This month's collection: ₹" + LanguageHelper.formatAmount(db.getMonthTotal()));
             filtered = db.getPaymentsSince(db.getStartOfMonth());
             emptyMsg = "No payments this month yet.";
         } else {
-            tvHistoryTitle.setText("Today's Payments");
+            tvHistoryTitle.setText("Today's collection: ₹" + LanguageHelper.formatAmount(db.getTodayTotal()));
             filtered = db.getPaymentsSince(db.getStartOfToday());
             emptyMsg = "No payments received today.";
         }
