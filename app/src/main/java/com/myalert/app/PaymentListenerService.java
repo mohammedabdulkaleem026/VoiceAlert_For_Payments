@@ -7,14 +7,19 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.speech.tts.TextToSpeech;
 
 import androidx.core.app.NotificationCompat;
+
+import java.util.Locale;
 
 public class PaymentListenerService extends NotificationListenerService implements TextToSpeech.OnInitListener {
 
@@ -24,7 +29,12 @@ public class PaymentListenerService extends NotificationListenerService implemen
 
     private TextToSpeech tts;
     private boolean ttsReady = false;
+    private String pendingLang = null;
+    private String pendingMsg = null;
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private DatabaseHelper db;
+    private SharedPreferences prefs;
     private String lastKey = "";
     private long lastTime = 0;
 
@@ -32,6 +42,7 @@ public class PaymentListenerService extends NotificationListenerService implemen
     public void onCreate() {
         super.onCreate();
         db = new DatabaseHelper(this);
+        prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         tts = new TextToSpeech(this, this);
         startForegroundNotification();
     }
@@ -70,6 +81,14 @@ public class PaymentListenerService extends NotificationListenerService implemen
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build();
             tts.setAudioAttributes(attrs);
+
+            if (pendingMsg != null) {
+                String l = pendingLang != null ? pendingLang : "hi";
+                String m = pendingMsg;
+                pendingLang = null;
+                pendingMsg = null;
+                speakNow(l, m);
+            }
         }
     }
 
@@ -77,15 +96,15 @@ public class PaymentListenerService extends NotificationListenerService implemen
     public void onNotificationPosted(StatusBarNotification sbn) {
         if (sbn == null || sbn.getNotification() == null) return;
 
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (prefs == null) {
+            prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        }
         if (!prefs.getBoolean("enabled", false)) return;
 
         String pkg = sbn.getPackageName();
         Bundle extras = sbn.getNotification().extras;
         if (extras == null) return;
-         prefs.edit().putString("last_debug",
-                pkg + " | " + (extras.getCharSequence(Notification.EXTRA_TITLE)) + " | " + (extras.getCharSequence(Notification.EXTRA_TEXT))).apply();
-        
+
         StringBuilder fullText = new StringBuilder();
         appendExtra(fullText, extras.getCharSequence(Notification.EXTRA_TITLE));
         appendExtra(fullText, extras.getCharSequence(Notification.EXTRA_TITLE_BIG));
@@ -117,7 +136,7 @@ public class PaymentListenerService extends NotificationListenerService implemen
 
         String lang = prefs.getString("lang", "hi");
         String msg = LanguageHelper.buildMessage(lang, payment.appName, payment.amount);
-        speak(lang, msg);
+        mainHandler.post(() -> speak(lang, msg));
 
         Intent refresh = new Intent(ACTION_PAYMENT_RECEIVED);
         refresh.setPackage(getPackageName());
@@ -131,16 +150,36 @@ public class PaymentListenerService extends NotificationListenerService implemen
     }
 
     private void speak(String langCode, String message) {
-        if (!ttsReady || tts == null) return;
+        if (!ttsReady || tts == null) {
+            pendingLang = langCode;
+            pendingMsg = message;
+            if (tts == null) {
+                tts = new TextToSpeech(this, this);
+            }
+            return;
+        }
+        speakNow(langCode, message);
+    }
+
+    private void speakNow(String langCode, String message) {
         try {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             if (pm != null) {
                 PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "voicealert:speak");
-                wl.acquire(5000);
+                wl.acquire(8000);
             }
-            tts.setLanguage(LanguageHelper.getLocale(langCode));
+
+            Locale loc = LanguageHelper.getLocale(langCode);
+            int res = tts.setLanguage(loc);
+            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts.setLanguage(new Locale("en", "IN"));
+            }
+
             tts.setSpeechRate(0.95f);
-            tts.speak(message, TextToSpeech.QUEUE_ADD, null, "payment_" + System.currentTimeMillis());
+            Bundle params = new Bundle();
+            params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
+            params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+            tts.speak(message, TextToSpeech.QUEUE_ADD, params, "payment_" + System.currentTimeMillis());
         } catch (Exception ignored) {}
     }
 
