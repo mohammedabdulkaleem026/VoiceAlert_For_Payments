@@ -116,6 +116,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return getTotalSince(getStartOfMonth());
     }
 
+    public double getAllTimeTotal() {
+        return getTotalSince(0);
+    }
+
     public List<PaymentRecord> getPaymentsSince(long sinceMillis) {
         List<PaymentRecord> list = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
