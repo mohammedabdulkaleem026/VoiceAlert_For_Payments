@@ -145,12 +145,13 @@
 
                 <!-- Recent Payments -->
                 <TextView
+                    android:id="@+id/tvRecentTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:text="Recent Payments"
+                    android:text="Recent Payments (Total: ₹0)"
                     android:textColor="#1C1B1F"
-                    android:textSize="17sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
@@ -298,9 +299,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:text="Today's Payments"
+                    android:text="Today's collection: ₹0"
                     android:textColor="#1C1B1F"
-                    android:textSize="17sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
