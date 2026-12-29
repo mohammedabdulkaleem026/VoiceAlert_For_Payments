@@ -151,7 +151,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             refreshHistoryTab();
         });
 
-        setSwitchProgrammatically(prefs.getBoolean("enabled", false));
+        setSwitchProgrammatically(MidnightOffReceiver.isEnabledForToday(this));
 
         switchEnabled.setOnCheckedChangeListener((btn, isChecked) -> {
             if (isUpdatingSwitch) return;
@@ -159,7 +159,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
                 setSwitchProgrammatically(false);
                 showWatchAdPopup();
             } else {
-                prefs.edit().putBoolean("enabled", false).apply();
+                MidnightOffReceiver.disableService(this);
                 updateStatusText();
             }
         });
@@ -222,7 +222,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     private void showWatchAdPopup() {
         new AlertDialog.Builder(this)
                 .setTitle("Enable Voice Alert")
-                .setMessage("Watch a short ad to turn ON Voice Alert service.")
+                .setMessage("Watch a short ad to turn ON Voice Alert until 12:00 AM tonight.")
                 .setCancelable(false)
                 .setPositiveButton("Watch Ad", (dialog, which) -> showRewardedAdToEnable())
                 .setNegativeButton("Cancel", (dialog, which) -> {
@@ -277,12 +277,12 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
 
         rewardedAd.show(this, rewardItem -> {
             rewardEarnedThisAd = true;
-            prefs.edit().putBoolean("enabled", true).apply();
+            MidnightOffReceiver.enableForToday(this);
             int count = prefs.getInt("rewards_earned", 0) + 1;
             prefs.edit().putInt("rewards_earned", count).apply();
             setSwitchProgrammatically(true);
             updateStatusText();
-            Toast.makeText(this, "Reward granted! Voice Alert is now ON.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Reward granted! Auto-OFF at 12:00 AM.", Toast.LENGTH_LONG).show();
         });
     }
 
@@ -337,12 +337,12 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     }
 
     private void updateStatusText() {
-        boolean enabled = prefs.getBoolean("enabled", false);
+        boolean enabled = MidnightOffReceiver.isEnabledForToday(this);
         if (!isNotificationAccessGranted()) {
             tvStatus.setText("Access Required - Tap Allow Access");
             tvStatus.setTextColor(Color.parseColor("#C62828"));
         } else if (enabled) {
-            tvStatus.setText("Active - Listening");
+            tvStatus.setText("Active - Auto-OFF at 12:00 AM");
             tvStatus.setTextColor(Color.parseColor("#2E7D32"));
         } else {
             tvStatus.setText("Paused - Watch ad to turn ON");
@@ -351,7 +351,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     }
 
     private void refreshDashboard() {
-        setSwitchProgrammatically(prefs.getBoolean("enabled", false));
+        setSwitchProgrammatically(MidnightOffReceiver.isEnabledForToday(this));
         updateStatusText();
         tvRecentTitle.setText("Recent Payments (Total: ₹" + LanguageHelper.formatAmount(db.getAllTimeTotal()) + ")");
         renderPaymentList(homeListContainer, db.getRecentPayments(10), "No payments received yet.");
