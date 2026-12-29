@@ -188,6 +188,19 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         });
     }
 
+    private void replayPaymentVoice(String appName, double amount) {
+        if (!ttsReady || tts == null) {
+            Toast.makeText(this, "Voice engine loading, try again...", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String lang = prefs.getString("lang", "hi");
+        String msg = LanguageHelper.buildMessage(lang, appName, amount);
+        tts.setLanguage(LanguageHelper.getLocale(lang));
+        tts.setSpeechRate(0.95f);
+        tts.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "replay_" + System.currentTimeMillis());
+        Toast.makeText(this, "Replaying: " + msg, Toast.LENGTH_SHORT).show();
+    }
+
     private void showTab(boolean showHistory) {
         if (showHistory) {
             homeContainer.setVisibility(View.GONE);
@@ -463,6 +476,8 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             card.setOrientation(LinearLayout.HORIZONTAL);
             card.setGravity(Gravity.CENTER_VERTICAL);
             card.setPadding(34, 28, 34, 28);
+            card.setClickable(true);
+            card.setFocusable(true);
 
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(COLOR_CARD_BG);
@@ -474,6 +489,8 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             cardParams.setMargins(0, 0, 0, 20);
             card.setLayoutParams(cardParams);
+
+            card.setOnClickListener(v -> replayPaymentVoice(r.appName, r.amount));
 
             card.addView(createAppLogoBadge(r.appName));
 
@@ -488,7 +505,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             appTv.setTypeface(null, Typeface.BOLD);
 
             TextView timeTv = new TextView(this);
-            timeTv.setText(sdf.format(new Date(r.timestamp)));
+            timeTv.setText(sdf.format(new Date(r.timestamp)) + "  •  Tap to replay 🔊");
             timeTv.setTextColor(COLOR_GRAY);
             timeTv.setTextSize(12f);
 
