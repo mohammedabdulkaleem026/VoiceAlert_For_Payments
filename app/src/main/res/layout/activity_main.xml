@@ -3,33 +3,52 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F6FA"
+    android:background="#0D1B2A"
     android:orientation="vertical">
 
-    <!-- Top Header -->
+    <!-- Dark Navy Top Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#1A237E"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:background="#101C2C"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="18dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="VoiceAlert"
-            android:textColor="#FFFFFF"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="12dp"
+            android:src="@drawable/ic_voice_alert" />
 
-        <TextView
-            android:id="@+id/tvHeaderSubtitle"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="UPI Payment Soundbox"
-            android:textColor="#C5CAE9"
-            android:textSize="13sp" />
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="VoiceAlert"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvHeaderSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="UPI Soundbox"
+                android:textColor="#00E676"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#1E3048" />
 
     <!-- Scrollable Middle Content -->
     <ScrollView
@@ -54,16 +73,18 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="14dp"
-                    app:cardBackgroundColor="#FFFFFF"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp">
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="#162438"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="#243852"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:padding="18dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -81,7 +102,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Voice Alert Service"
-                                    android:textColor="#1C1B1F"
+                                    android:textColor="#FFFFFF"
                                     android:textSize="17sp"
                                     android:textStyle="bold" />
 
@@ -89,8 +110,9 @@
                                     android:id="@+id/tvStatus"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
                                     android:text="Paused - Watch ad to turn ON"
-                                    android:textColor="#EF6C00"
+                                    android:textColor="#FFB74D"
                                     android:textSize="13sp" />
                             </LinearLayout>
 
@@ -104,7 +126,7 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="14dp"
                             android:orientation="horizontal">
 
                             <Button
@@ -113,10 +135,12 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginEnd="6dp"
                                 android:layout_weight="1"
-                                android:backgroundTint="#E8EAF6"
+                                android:backgroundTint="#1E3048"
                                 android:text="Allow Access"
-                                android:textColor="#1A237E"
-                                android:textSize="12sp" />
+                                android:textColor="#FFFFFF"
+                                android:textSize="12sp"
+                                app:strokeColor="#2F486A"
+                                app:strokeWidth="1dp" />
 
                             <Button
                                 android:id="@+id/btnBattery"
@@ -124,33 +148,36 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
                                 android:layout_weight="1"
-                                android:backgroundTint="#E8EAF6"
+                                android:backgroundTint="#1E3048"
                                 android:text="Battery Fix"
-                                android:textColor="#1A237E"
-                                android:textSize="12sp" />
+                                android:textColor="#FFFFFF"
+                                android:textSize="12sp"
+                                app:strokeColor="#2F486A"
+                                app:strokeWidth="1dp" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Test Voice Button -->
+                <!-- Neon Mint Test Voice Button -->
                 <Button
                     android:id="@+id/btnTestVoice"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="18dp"
-                    android:backgroundTint="#1A237E"
-                    android:padding="12dp"
+                    android:layout_marginBottom="20dp"
+                    android:backgroundTint="#00E676"
+                    android:padding="14dp"
                     android:text="Test Voice Alert (₹500)"
-                    android:textColor="#FFFFFF" />
+                    android:textColor="#0D1B2A"
+                    android:textStyle="bold" />
 
                 <!-- Recent Payments -->
                 <TextView
                     android:id="@+id/tvRecentTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="10dp"
                     android:text="Recent Payments (Total: ₹0)"
-                    android:textColor="#1C1B1F"
+                    android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -173,7 +200,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="18dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.card.MaterialCardView
@@ -182,10 +209,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="5dp"
                         android:layout_weight="1"
-                        app:cardBackgroundColor="#E8F5E9"
+                        app:cardBackgroundColor="#162438"
                         app:cardCornerRadius="14dp"
-                        app:cardElevation="2dp"
-                        app:strokeColor="#2E7D32"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#00E676"
                         app:strokeWidth="2dp">
 
                         <LinearLayout
@@ -199,7 +226,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Today"
-                                android:textColor="#2E7D32"
+                                android:textColor="#00E676"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
@@ -209,7 +236,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="₹0"
-                                android:textColor="#1B5E20"
+                                android:textColor="#FFFFFF"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -221,10 +248,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="5dp"
                         android:layout_weight="1"
-                        app:cardBackgroundColor="#E3F2FD"
+                        app:cardBackgroundColor="#162438"
                         app:cardCornerRadius="14dp"
-                        app:cardElevation="1dp"
-                        app:strokeColor="#1565C0"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#40C4FF"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -238,7 +265,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="7 Days"
-                                android:textColor="#1565C0"
+                                android:textColor="#40C4FF"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
@@ -248,7 +275,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="₹0"
-                                android:textColor="#0D47A1"
+                                android:textColor="#FFFFFF"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -260,10 +287,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="5dp"
                         android:layout_weight="1"
-                        app:cardBackgroundColor="#FFF3E0"
+                        app:cardBackgroundColor="#162438"
                         app:cardCornerRadius="14dp"
-                        app:cardElevation="1dp"
-                        app:strokeColor="#EF6C00"
+                        app:cardElevation="0dp"
+                        app:strokeColor="#FFB74D"
                         app:strokeWidth="0dp">
 
                         <LinearLayout
@@ -277,7 +304,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Month"
-                                android:textColor="#EF6C00"
+                                android:textColor="#FFB74D"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
 
@@ -287,7 +314,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="₹0"
-                                android:textColor="#E65100"
+                                android:textColor="#FFFFFF"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -298,9 +325,9 @@
                     android:id="@+id/tvHistoryTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="10dp"
                     android:text="Today's collection: ₹0"
-                    android:textColor="#1C1B1F"
+                    android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -318,13 +345,13 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#E0E0E0" />
+        android:background="#1E3048" />
 
-    <!-- Fixed 3-Tab Bottom Navigation Bar -->
+    <!-- Fixed Dark 3-Tab Bottom Navigation Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="68dp"
-        android:background="#FFFFFF"
+        android:background="#101C2C"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -341,7 +368,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_nav_home"
-                app:tint="#1A237E" />
+                app:tint="#00E676" />
 
             <TextView
                 android:id="@+id/tabHomeText"
@@ -349,7 +376,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Home"
-                android:textColor="#1A237E"
+                android:textColor="#00E676"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -358,7 +385,7 @@
                 android:layout_width="28dp"
                 android:layout_height="3dp"
                 android:layout_marginTop="3dp"
-                android:background="#1A237E" />
+                android:background="#00E676" />
         </LinearLayout>
 
         <LinearLayout
@@ -374,7 +401,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_clock"
-                app:tint="#757575" />
+                app:tint="#8FA3BF" />
 
             <TextView
                 android:id="@+id/tabHistoryText"
@@ -382,7 +409,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="History"
-                android:textColor="#757575"
+                android:textColor="#8FA3BF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -391,7 +418,7 @@
                 android:layout_width="28dp"
                 android:layout_height="3dp"
                 android:layout_marginTop="3dp"
-                android:background="#FFFFFF" />
+                android:background="#101C2C" />
         </LinearLayout>
 
         <LinearLayout
@@ -407,14 +434,14 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_nav_settings"
-                app:tint="#757575" />
+                app:tint="#8FA3BF" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Settings"
-                android:textColor="#757575"
+                android:textColor="#8FA3BF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -422,7 +449,7 @@
                 android:layout_width="28dp"
                 android:layout_height="3dp"
                 android:layout_marginTop="3dp"
-                android:background="#FFFFFF" />
+                android:background="#101C2C" />
         </LinearLayout>
     </LinearLayout>
 
