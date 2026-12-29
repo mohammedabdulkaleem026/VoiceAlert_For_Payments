@@ -45,9 +45,9 @@
             </intent-filter>
         </service>
 
-        <receiver>
+        <receiver
             android:name=".MidnightOffReceiver"
             android:exported="false" />
-            
+
     </application>
 </manifest>
