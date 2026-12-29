@@ -48,12 +48,17 @@ import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity implements TextToSpeech.OnInitListener {
 
-    // Google Official Test Rewarded Ad Unit ID (replace with your real ID before Play Store release)
     private static final String REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917";
 
     private static final int FILTER_TODAY = 0;
     private static final int FILTER_WEEK = 1;
     private static final int FILTER_MONTH = 2;
+
+    private static final int COLOR_MINT = Color.parseColor("#00E676");
+    private static final int COLOR_GRAY = Color.parseColor("#8FA3BF");
+    private static final int COLOR_NAV_BG = Color.parseColor("#101C2C");
+    private static final int COLOR_CARD_BG = Color.parseColor("#162438");
+    private static final int COLOR_CARD_BORDER = Color.parseColor("#243852");
 
     private DatabaseHelper db;
     private SharedPreferences prefs;
@@ -132,12 +137,10 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             }
         }
 
-        // Bottom Navigation Tabs
         tabHome.setOnClickListener(v -> showTab(false));
         tabHistory.setOnClickListener(v -> showTab(true));
         tabSettings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
 
-        // Clickable History Filter Cards
         cardToday.setOnClickListener(v -> {
             currentFilter = FILTER_TODAY;
             refreshHistoryTab();
@@ -191,24 +194,24 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             historyContainer.setVisibility(View.VISIBLE);
             tvHeaderSubtitle.setText("Payment History");
 
-            tabHomeText.setTextColor(Color.parseColor("#757575"));
-            tabHomeIcon.setColorFilter(Color.parseColor("#757575"));
-            tabHomeIndicator.setBackgroundColor(Color.WHITE);
-            tabHistoryText.setTextColor(Color.parseColor("#1A237E"));
-            tabHistoryIcon.setColorFilter(Color.parseColor("#1A237E"));
-            tabHistoryIndicator.setBackgroundColor(Color.parseColor("#1A237E"));
+            tabHomeText.setTextColor(COLOR_GRAY);
+            tabHomeIcon.setColorFilter(COLOR_GRAY);
+            tabHomeIndicator.setBackgroundColor(COLOR_NAV_BG);
+            tabHistoryText.setTextColor(COLOR_MINT);
+            tabHistoryIcon.setColorFilter(COLOR_MINT);
+            tabHistoryIndicator.setBackgroundColor(COLOR_MINT);
             refreshHistoryTab();
         } else {
             historyContainer.setVisibility(View.GONE);
             homeContainer.setVisibility(View.VISIBLE);
-            tvHeaderSubtitle.setText("UPI Payment Soundbox");
+            tvHeaderSubtitle.setText("UPI Soundbox");
 
-            tabHomeText.setTextColor(Color.parseColor("#1A237E"));
-            tabHomeIcon.setColorFilter(Color.parseColor("#1A237E"));
-            tabHomeIndicator.setBackgroundColor(Color.parseColor("#1A237E"));
-            tabHistoryText.setTextColor(Color.parseColor("#757575"));
-            tabHistoryIcon.setColorFilter(Color.parseColor("#757575"));
-            tabHistoryIndicator.setBackgroundColor(Color.WHITE);
+            tabHomeText.setTextColor(COLOR_MINT);
+            tabHomeIcon.setColorFilter(COLOR_MINT);
+            tabHomeIndicator.setBackgroundColor(COLOR_MINT);
+            tabHistoryText.setTextColor(COLOR_GRAY);
+            tabHistoryIcon.setColorFilter(COLOR_GRAY);
+            tabHistoryIndicator.setBackgroundColor(COLOR_NAV_BG);
             refreshDashboard();
         }
     }
@@ -340,13 +343,13 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         boolean enabled = MidnightOffReceiver.isEnabledForToday(this);
         if (!isNotificationAccessGranted()) {
             tvStatus.setText("Access Required - Tap Allow Access");
-            tvStatus.setTextColor(Color.parseColor("#C62828"));
+            tvStatus.setTextColor(Color.parseColor("#FF5252"));
         } else if (enabled) {
-            tvStatus.setText("Active - Auto-OFF at 12:00 AM");
-            tvStatus.setTextColor(Color.parseColor("#2E7D32"));
+            tvStatus.setText("Active • Auto-OFF at 12:00 AM");
+            tvStatus.setTextColor(COLOR_MINT);
         } else {
             tvStatus.setText("Paused - Watch ad to turn ON");
-            tvStatus.setTextColor(Color.parseColor("#EF6C00"));
+            tvStatus.setTextColor(Color.parseColor("#FFB74D"));
         }
     }
 
@@ -385,6 +388,48 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         renderPaymentList(historyListContainer, filtered, emptyMsg);
     }
 
+    private TextView createAppLogoBadge(String appName) {
+        TextView badge = new TextView(this);
+        badge.setGravity(Gravity.CENTER);
+        badge.setTextSize(17f);
+        badge.setTypeface(null, Typeface.BOLD);
+
+        int bgColor = Color.parseColor("#37474F");
+        int textColor = Color.WHITE;
+        String label = "₹";
+
+        if ("PhonePe".equalsIgnoreCase(appName)) {
+            bgColor = Color.parseColor("#5F259F");
+            label = "पे";
+        } else if ("Google Pay".equalsIgnoreCase(appName)) {
+            bgColor = Color.WHITE;
+            textColor = Color.parseColor("#4285F4");
+            label = "G";
+        } else if ("Paytm".equalsIgnoreCase(appName)) {
+            bgColor = Color.parseColor("#00BAF2");
+            label = "P";
+        } else if ("BHIM".equalsIgnoreCase(appName)) {
+            bgColor = Color.parseColor("#00796B");
+            label = "B";
+        } else if ("Navi".equalsIgnoreCase(appName)) {
+            bgColor = Color.parseColor("#00C853");
+            textColor = Color.parseColor("#0D1B2A");
+            label = "N";
+        }
+
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(bgColor);
+        badge.setBackground(circle);
+        badge.setText(label);
+        badge.setTextColor(textColor);
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(108, 108);
+        params.setMargins(0, 0, 30, 0);
+        badge.setLayoutParams(params);
+        return badge;
+    }
+
     private void renderPaymentList(LinearLayout container, List<DatabaseHelper.PaymentRecord> list, String emptyMsg) {
         container.removeAllViews();
         if (list.isEmpty()) {
@@ -395,13 +440,14 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
 
             ImageView clockIcon = new ImageView(this);
             clockIcon.setImageResource(R.drawable.ic_clock);
+            clockIcon.setColorFilter(COLOR_GRAY);
             LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(120, 120);
             iconParams.setMargins(0, 0, 0, 20);
             clockIcon.setLayoutParams(iconParams);
 
             TextView emptyText = new TextView(this);
             emptyText.setText(emptyMsg);
-            emptyText.setTextColor(Color.parseColor("#757575"));
+            emptyText.setTextColor(COLOR_GRAY);
             emptyText.setTextSize(14f);
             emptyText.setGravity(Gravity.CENTER);
 
@@ -416,11 +462,12 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.HORIZONTAL);
             card.setGravity(Gravity.CENTER_VERTICAL);
-            card.setPadding(36, 30, 36, 30);
+            card.setPadding(34, 28, 34, 28);
 
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(Color.WHITE);
-            bg.setCornerRadius(28f);
+            bg.setColor(COLOR_CARD_BG);
+            bg.setCornerRadius(32f);
+            bg.setStroke(2, COLOR_CARD_BORDER);
             card.setBackground(bg);
 
             LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
@@ -428,31 +475,33 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             cardParams.setMargins(0, 0, 0, 20);
             card.setLayoutParams(cardParams);
 
-            LinearLayout left = new LinearLayout(this);
-            left.setOrientation(LinearLayout.VERTICAL);
-            left.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            card.addView(createAppLogoBadge(r.appName));
+
+            LinearLayout mid = new LinearLayout(this);
+            mid.setOrientation(LinearLayout.VERTICAL);
+            mid.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView appTv = new TextView(this);
             appTv.setText(r.appName);
-            appTv.setTextColor(Color.parseColor("#1C1B1F"));
+            appTv.setTextColor(Color.WHITE);
             appTv.setTextSize(15f);
             appTv.setTypeface(null, Typeface.BOLD);
 
             TextView timeTv = new TextView(this);
             timeTv.setText(sdf.format(new Date(r.timestamp)));
-            timeTv.setTextColor(Color.parseColor("#757575"));
+            timeTv.setTextColor(COLOR_GRAY);
             timeTv.setTextSize(12f);
 
-            left.addView(appTv);
-            left.addView(timeTv);
+            mid.addView(appTv);
+            mid.addView(timeTv);
 
             TextView amtTv = new TextView(this);
             amtTv.setText("+₹" + LanguageHelper.formatAmount(r.amount));
-            amtTv.setTextColor(Color.parseColor("#2E7D32"));
+            amtTv.setTextColor(COLOR_MINT);
             amtTv.setTextSize(16f);
             amtTv.setTypeface(null, Typeface.BOLD);
 
-            card.addView(left);
+            card.addView(mid);
             card.addView(amtTv);
             container.addView(card);
         }
