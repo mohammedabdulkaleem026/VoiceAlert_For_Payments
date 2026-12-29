@@ -99,7 +99,7 @@ public class PaymentListenerService extends NotificationListenerService implemen
         if (prefs == null) {
             prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         }
-        if (!prefs.getBoolean("enabled", false)) return;
+        if (!MidnightOffReceiver.isEnabledForToday(this)) return;
 
         String pkg = sbn.getPackageName();
         Bundle extras = sbn.getNotification().extras;
