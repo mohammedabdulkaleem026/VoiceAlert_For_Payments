@@ -1,12 +1,16 @@
 package com.myalert.app;
 
 import android.app.AlarmManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
+
+import androidx.core.app.NotificationCompat;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -16,6 +20,8 @@ import java.util.Locale;
 public class MidnightOffReceiver extends BroadcastReceiver {
 
     public static final String KEY_ENABLED_DATE = "enabled_date";
+    private static final String CHANNEL_INACTIVE = "voicealert_inactive";
+    private static final int NOTIF_ID_INACTIVE = 2002;
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -33,6 +39,7 @@ public class MidnightOffReceiver extends BroadcastReceiver {
                 .putString(KEY_ENABLED_DATE, getTodayString())
                 .apply();
         scheduleMidnightOff(context);
+        cancelInactiveNotification(context);
     }
 
     public static void disableService(Context context) {
@@ -42,6 +49,7 @@ public class MidnightOffReceiver extends BroadcastReceiver {
                 .remove(KEY_ENABLED_DATE)
                 .apply();
         cancelAlarm(context);
+        showInactiveNotification(context);
 
         Intent refresh = new Intent(PaymentListenerService.ACTION_PAYMENT_RECEIVED);
         refresh.setPackage(context.getPackageName());
@@ -58,6 +66,50 @@ public class MidnightOffReceiver extends BroadcastReceiver {
             return false;
         }
         return true;
+    }
+
+    public static void showInactiveNotification(Context context) {
+        try {
+            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel ch = new NotificationChannel(
+                        CHANNEL_INACTIVE,
+                        "VoiceAlert Status",
+                        NotificationManager.IMPORTANCE_DEFAULT
+                );
+                ch.setDescription("Alerts when VoiceAlert is turned off");
+                nm.createNotificationChannel(ch);
+            }
+
+            Intent openApp = new Intent(context, MainActivity.class);
+            openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= PendingIntent.FLAG_IMMUTABLE;
+            }
+            PendingIntent openAppPi = PendingIntent.getActivity(context, 2002, openApp, flags);
+
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_INACTIVE)
+                    .setSmallIcon(R.drawable.ic_notif_voice)
+                    .setContentTitle("VoiceAlert Inactive")
+                    .setContentText("Tap to start listening for incoming payments")
+                    .setContentIntent(openAppPi)
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .setAutoCancel(true);
+
+            nm.notify(NOTIF_ID_INACTIVE, builder.build());
+        } catch (SecurityException ignored) {
+        } catch (Exception ignored) {
+        }
+    }
+
+    public static void cancelInactiveNotification(Context context) {
+        NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.cancel(NOTIF_ID_INACTIVE);
+        }
     }
 
     public static void scheduleMidnightOff(Context context) {
