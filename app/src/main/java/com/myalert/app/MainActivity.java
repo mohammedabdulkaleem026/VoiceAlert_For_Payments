@@ -358,10 +358,10 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             tvStatus.setText("Access Required - Tap Allow Access");
             tvStatus.setTextColor(Color.parseColor("#FF5252"));
         } else if (enabled) {
-            tvStatus.setText("Active • Auto-OFF at 12:00 AM");
+            tvStatus.setText("Active - Listening");
             tvStatus.setTextColor(COLOR_MINT);
         } else {
-            tvStatus.setText("Paused - Watch ad to turn ON");
+            tvStatus.setText("Inactive - Tap to Listening");
             tvStatus.setTextColor(Color.parseColor("#FFB74D"));
         }
     }
@@ -449,13 +449,16 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             LinearLayout emptyBox = new LinearLayout(this);
             emptyBox.setOrientation(LinearLayout.VERTICAL);
             emptyBox.setGravity(Gravity.CENTER);
-            emptyBox.setPadding(16, 48, 16, 48);
+            emptyBox.setPadding(16, 180, 16, 180);
+            emptyBox.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
             ImageView clockIcon = new ImageView(this);
             clockIcon.setImageResource(R.drawable.ic_clock);
             clockIcon.setColorFilter(COLOR_GRAY);
-            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(120, 120);
-            iconParams.setMargins(0, 0, 0, 20);
+            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(128, 128);
+            iconParams.gravity = Gravity.CENTER_HORIZONTAL;
+            iconParams.setMargins(0, 0, 0, 24);
             clockIcon.setLayoutParams(iconParams);
 
             TextView emptyText = new TextView(this);
@@ -463,6 +466,8 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             emptyText.setTextColor(COLOR_GRAY);
             emptyText.setTextSize(14f);
             emptyText.setGravity(Gravity.CENTER);
+            emptyText.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
             emptyBox.addView(clockIcon);
             emptyBox.addView(emptyText);
@@ -496,7 +501,10 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
 
             LinearLayout mid = new LinearLayout(this);
             mid.setOrientation(LinearLayout.VERTICAL);
-            mid.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout.LayoutParams midParams = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            midParams.setMargins(0, 0, 20, 0);
+            mid.setLayoutParams(midParams);
 
             TextView appTv = new TextView(this);
             appTv.setText(r.appName);
@@ -505,7 +513,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             appTv.setTypeface(null, Typeface.BOLD);
 
             TextView timeTv = new TextView(this);
-            timeTv.setText(sdf.format(new Date(r.timestamp)) + "  •  Tap to replay 🔊");
+            timeTv.setText(sdf.format(new Date(r.timestamp)) + "  •  Tap to replay");
             timeTv.setTextColor(COLOR_GRAY);
             timeTv.setTextSize(12f);
 
