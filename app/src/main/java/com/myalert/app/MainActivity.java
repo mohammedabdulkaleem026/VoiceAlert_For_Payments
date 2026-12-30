@@ -72,7 +72,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
 
     private TextView tvHeaderSubtitle, tvStatus, tvRecentTitle, tvTodayTotal, tvWeekTotal, tvMonthTotal, tvHistoryTitle;
     private TextView tabHomeText, tabHistoryText;
-    private ImageView tabHomeIcon, tabHistoryIcon;
+    private ImageView tabHomeIcon, tabHistoryIcon, ivServiceBell;
     private View tabHomeIndicator, tabHistoryIndicator;
     private SwitchCompat switchEnabled;
     private LinearLayout homeContainer, historyContainer, homeListContainer, historyListContainer;
@@ -98,6 +98,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
 
         tvHeaderSubtitle = findViewById(R.id.tvHeaderSubtitle);
         tvStatus = findViewById(R.id.tvStatus);
+        ivServiceBell = findViewById(R.id.ivServiceBell);
         tvRecentTitle = findViewById(R.id.tvRecentTitle);
         tvTodayTotal = findViewById(R.id.tvTodayTotal);
         tvWeekTotal = findViewById(R.id.tvWeekTotal);
@@ -357,12 +358,15 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
         if (!isNotificationAccessGranted()) {
             tvStatus.setText("Access Required - Tap Allow Access");
             tvStatus.setTextColor(Color.parseColor("#FF5252"));
+            ivServiceBell.setImageResource(R.drawable.ic_bell_off);
         } else if (enabled) {
             tvStatus.setText("Active - Listening");
             tvStatus.setTextColor(COLOR_MINT);
+            ivServiceBell.setImageResource(R.drawable.ic_bell_on);
         } else {
             tvStatus.setText("Inactive - Tap to Listening");
             tvStatus.setTextColor(Color.parseColor("#FFB74D"));
+            ivServiceBell.setImageResource(R.drawable.ic_bell_off);
         }
     }
 
