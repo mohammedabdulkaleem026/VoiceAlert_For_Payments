@@ -299,7 +299,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             prefs.edit().putInt("rewards_earned", count).apply();
             setSwitchProgrammatically(true);
             updateStatusText();
-            Toast.makeText(this, "Reward granted! Auto-OFF at 12:00 AM.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Reward granted!", Toast.LENGTH_LONG).show();
         });
     }
 
@@ -517,7 +517,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
             appTv.setTypeface(null, Typeface.BOLD);
 
             TextView timeTv = new TextView(this);
-            timeTv.setText(sdf.format(new Date(r.timestamp)) + "  •  Tap to replay");
+            timeTv.setText(sdf.format(new Date(r.timestamp)) + "  • 🎤 Tap to replay");
             timeTv.setTextColor(COLOR_GRAY);
             timeTv.setTextSize(12f);
 
