@@ -239,7 +239,7 @@ public class MainActivity extends AppCompatActivity implements TextToSpeech.OnIn
     private void showWatchAdPopup() {
         new AlertDialog.Builder(this)
                 .setTitle("Enable Voice Alert")
-                .setMessage("Watch a short ad to turn ON Voice Alert until 12:00 AM tonight.")
+                .setMessage("Watch a short ad to monitoring all UPI payments")
                 .setCancelable(false)
                 .setPositiveButton("Watch Ad", (dialog, which) -> showRewardedAdToEnable())
                 .setNegativeButton("Cancel", (dialog, which) -> {
