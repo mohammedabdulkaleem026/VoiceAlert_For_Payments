@@ -20,8 +20,9 @@ import java.util.Locale;
 public class MidnightOffReceiver extends BroadcastReceiver {
 
     public static final String KEY_ENABLED_DATE = "enabled_date";
-    private static final String CHANNEL_INACTIVE = "voicealert_inactive";
-    private static final int NOTIF_ID_INACTIVE = 2002;
+    private static final String CHANNEL_STATUS = "voicealert_inactive";
+    private static final int NOTIF_ID_STATUS = 2001;
+    private static final int NOTIF_ID_OLD_INACTIVE = 2002;
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -39,7 +40,7 @@ public class MidnightOffReceiver extends BroadcastReceiver {
                 .putString(KEY_ENABLED_DATE, getTodayString())
                 .apply();
         scheduleMidnightOff(context);
-        cancelInactiveNotification(context);
+        showActiveNotification(context);
     }
 
     public static void disableService(Context context) {
@@ -68,47 +69,75 @@ public class MidnightOffReceiver extends BroadcastReceiver {
         return true;
     }
 
-    public static void showInactiveNotification(Context context) {
+    private static void ensureChannel(NotificationManager nm) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel ch = new NotificationChannel(
+                    CHANNEL_STATUS,
+                    "VoiceAlert Status",
+                    NotificationManager.IMPORTANCE_DEFAULT
+            );
+            ch.setDescription("Shows whether VoiceAlert is active or inactive");
+            nm.createNotificationChannel(ch);
+        }
+    }
+
+    private static PendingIntent getOpenAppPendingIntent(Context context) {
+        Intent openApp = new Intent(context, MainActivity.class);
+        openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getActivity(context, NOTIF_ID_STATUS, openApp, flags);
+    }
+
+    public static void showActiveNotification(Context context) {
         try {
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
+            ensureChannel(nm);
+            nm.cancel(NOTIF_ID_OLD_INACTIVE);
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                NotificationChannel ch = new NotificationChannel(
-                        CHANNEL_INACTIVE,
-                        "VoiceAlert Status",
-                        NotificationManager.IMPORTANCE_DEFAULT
-                );
-                ch.setDescription("Alerts when VoiceAlert is turned off");
-                nm.createNotificationChannel(ch);
-            }
-
-            Intent openApp = new Intent(context, MainActivity.class);
-            openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                flags |= PendingIntent.FLAG_IMMUTABLE;
-            }
-            PendingIntent openAppPi = PendingIntent.getActivity(context, 2002, openApp, flags);
-
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_INACTIVE)
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_STATUS)
                     .setSmallIcon(R.drawable.ic_notif_voice)
-                    .setContentTitle("VoiceAlert Inactive")
-                    .setContentText("Tap to start listening for incoming payments")
-                    .setContentIntent(openAppPi)
+                    .setContentTitle("VoiceAlert Active")
+                    .setContentText("Listening for incoming UPI payments")
+                    .setContentIntent(getOpenAppPendingIntent(context))
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                    .setAutoCancel(true);
+                    .setOngoing(true);
 
-            nm.notify(NOTIF_ID_INACTIVE, builder.build());
+            nm.notify(NOTIF_ID_STATUS, builder.build());
         } catch (SecurityException ignored) {
         } catch (Exception ignored) {
         }
     }
 
-    public static void cancelInactiveNotification(Context context) {
+    public static void showInactiveNotification(Context context) {
+        try {
+            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            ensureChannel(nm);
+            nm.cancel(NOTIF_ID_OLD_INACTIVE);
+
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_STATUS)
+                    .setSmallIcon(R.drawable.ic_notif_voice)
+                    .setContentTitle("VoiceAlert Inactive")
+                    .setContentText("Tap to start listening for incoming payments")
+                    .setContentIntent(getOpenAppPendingIntent(context))
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .setOngoing(false)
+                    .setAutoCancel(true);
+
+            nm.notify(NOTIF_ID_STATUS, builder.build());
+        } catch (SecurityException ignored) {
+        } catch (Exception ignored) {
+        }
+    }
+
+    public static void cancelNotification(Context context, int id) {
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
-            nm.cancel(NOTIF_ID_INACTIVE);
+            nm.cancel(id);
         }
     }
 
