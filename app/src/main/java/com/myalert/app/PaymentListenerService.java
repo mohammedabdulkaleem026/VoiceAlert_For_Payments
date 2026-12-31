@@ -1,10 +1,15 @@
 package com.myalert.app;
 
 import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,12 +18,16 @@ import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.speech.tts.TextToSpeech;
 
+import androidx.core.app.NotificationCompat;
+
 import java.util.Locale;
 
 public class PaymentListenerService extends NotificationListenerService implements TextToSpeech.OnInitListener {
 
     public static final String PREFS_NAME = "voicealert_prefs";
     public static final String ACTION_PAYMENT_RECEIVED = "com.myalert.app.PAYMENT_RECEIVED";
+    private static final String CHANNEL_STATUS = "voicealert_inactive";
+    private static final int NOTIF_ID_STATUS = 2001;
 
     private TextToSpeech tts;
     private boolean ttsReady = false;
@@ -37,6 +46,46 @@ public class PaymentListenerService extends NotificationListenerService implemen
         db = new DatabaseHelper(this);
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         tts = new TextToSpeech(this, this);
+        startForegroundStatus();
+    }
+
+    private void startForegroundStatus() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel ch = new NotificationChannel(
+                        CHANNEL_STATUS,
+                        "VoiceAlert Status",
+                        NotificationManager.IMPORTANCE_DEFAULT
+                );
+                ch.setDescription("Shows whether VoiceAlert is active or inactive");
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                if (nm != null) nm.createNotificationChannel(ch);
+            }
+
+            boolean enabled = MidnightOffReceiver.isEnabledForToday(this);
+            Intent openApp = new Intent(this, MainActivity.class);
+            openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= PendingIntent.FLAG_IMMUTABLE;
+            }
+            PendingIntent openAppPi = PendingIntent.getActivity(this, NOTIF_ID_STATUS, openApp, flags);
+
+            Notification notification = new NotificationCompat.Builder(this, CHANNEL_STATUS)
+                    .setContentTitle(enabled ? "VoiceAlert Active" : "VoiceAlert Inactive")
+                    .setContentText(enabled ? "Listening for incoming UPI payments" : "Tap to start listening for incoming payments")
+                    .setSmallIcon(R.drawable.ic_notif_voice)
+                    .setContentIntent(openAppPi)
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .setOngoing(enabled)
+                    .build();
+
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(NOTIF_ID_STATUS, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            } else {
+                startForeground(NOTIF_ID_STATUS, notification);
+            }
+        } catch (Exception ignored) {}
     }
 
     @Override
